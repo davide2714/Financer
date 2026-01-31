@@ -5,6 +5,7 @@ const About: React.FC = () => {
   const [apiUsage, setApiUsage] = useState({ count: 0, cost: 0, month: '', dailyCount: 0 });
   const [isSecureMode, setIsSecureMode] = useState(false);
   const [timeToReset, setTimeToReset] = useState('');
+  const [clientIp, setClientIp] = useState<string>('');
 
   useEffect(() => {
     try {
@@ -17,6 +18,13 @@ const About: React.FC = () => {
         // @ts-ignore
         const hasLocalKey = typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_KEY;
         setIsSecureMode(!hasLocalKey);
+
+        // Fetch Client IP
+        fetch('https://api.ipify.org?format=json')
+            .then(res => res.json())
+            .then(data => setClientIp(data.ip))
+            .catch(() => setClientIp('Unknown'));
+
     } catch(e) {
         console.error("Failed to load stats", e);
     }
@@ -82,6 +90,7 @@ const About: React.FC = () => {
             <div className="text-left">
                 <p className="text-[10px] uppercase font-bold tracking-wider opacity-80">Connection Type</p>
                 <p className="font-bold text-sm">{isSecureMode ? 'Secure Server Proxy' : 'Local Dev Mode'}</p>
+                {clientIp && <p className="text-[10px] text-muted font-mono mt-0.5 opacity-75">Client IP: {clientIp}</p>}
             </div>
             {isSecureMode ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
         </div>
