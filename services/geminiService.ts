@@ -24,15 +24,37 @@ const COST_TABLE = {
 const trackApiCost = (cost: number) => {
   try {
     const now = new Date();
+    // Use ISO string YYYY-MM-DD for accurate daily comparison
+    const todayStr = now.toISOString().split('T')[0];
     const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
     const saved = localStorage.getItem(TRACKING_KEY);
-    let data = saved ? JSON.parse(saved) : { month: currentMonth, cost: 0, count: 0 };
+    // Initialize with support for daily stats
+    let data = saved ? JSON.parse(saved) : { 
+        month: currentMonth, 
+        cost: 0, 
+        count: 0, 
+        dailyCount: 0, 
+        lastDate: todayStr 
+    };
 
+    // Month Reset Logic
     if (data.month !== currentMonth) {
-      data = { month: currentMonth, cost: 0, count: 0 };
+      data.month = currentMonth;
+      data.cost = 0;
+      data.count = 0;
     }
+
+    // Daily Reset Logic
+    if (data.lastDate !== todayStr) {
+        data.dailyCount = 0;
+        data.lastDate = todayStr;
+    }
+
     data.cost += cost;
     data.count += 1;
+    data.dailyCount = (data.dailyCount || 0) + 1; // Increment daily
+    
     localStorage.setItem(TRACKING_KEY, JSON.stringify(data));
   } catch (e) {
     console.error("Failed to track API usage", e);
