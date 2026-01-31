@@ -146,6 +146,7 @@ interface WeatherData {
 
 const WeatherWidget: React.FC = () => {
   const [time, setTime] = useState('');
+  const [date, setDate] = useState('');
   const [weatherPD, setWeatherPD] = useState<WeatherData | null>(null);
   const [weatherMI, setWeatherMI] = useState<WeatherData | null>(null);
 
@@ -158,6 +159,8 @@ const WeatherWidget: React.FC = () => {
         hour: '2-digit', 
         minute: '2-digit' 
       }));
+      // Set concise date
+      setDate(now.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }));
     };
     updateTime();
     const interval = setInterval(updateTime, 1000);
@@ -208,10 +211,14 @@ const WeatherWidget: React.FC = () => {
   return (
     <div className="absolute top-6 right-8 z-50 flex items-center gap-4 bg-black/40 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full shadow-xl animate-fade-in">
       
-      {/* Time */}
-      <div className="flex items-center gap-2 pr-4 border-r border-white/10">
-        <Clock size={14} className="text-primary" />
-        <span className="font-mono text-sm font-bold text-white">{time}</span>
+      {/* Date & Time */}
+      <div className="flex items-center gap-3 pr-4 border-r border-white/10">
+        <span className="text-xs font-semibold text-muted uppercase tracking-wider hidden sm:block">{date}</span>
+        <div className="w-px h-3 bg-white/10 hidden sm:block"></div>
+        <div className="flex items-center gap-2">
+            <Clock size={14} className="text-primary" />
+            <span className="font-mono text-sm font-bold text-white">{time}</span>
+        </div>
       </div>
 
       {/* Weather Padova */}
