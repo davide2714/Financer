@@ -1,0 +1,8 @@
+{
+  "name": "Financer",
+  "description": "A personal finance terminal inspired by Copilot Money, featuring AI-powered insights, transaction tracking, and receipt scanning.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
