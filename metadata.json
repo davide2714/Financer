@@ -1,6 +1,6 @@
 {
   "name": "Financer",
-  "description": "A personal finance terminal inspired by Copilot Money, featuring AI-powered insights, transaction tracking, and receipt scanning.",
+  "description": "A personal finance terminal inspired by Copilot Money, featuring AI-powered insights, transaction tracking, and receipt scanning.\n\nProject on VERCEL\n",
   "requestFramePermissions": [
     "camera",
     "microphone"
