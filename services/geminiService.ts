@@ -3,12 +3,25 @@ import { Category, Transaction } from "../types";
 
 // Helper to get safe API key or throw
 const getApiKey = (): string => {
-  const key = process.env.API_KEY;
-  if (!key) {
-    console.warn("No API_KEY in process.env");
-    return "";
+  // 1. Try Vite standard (VITE_API_KEY) - Most common for Vercel/Vite deployments
+  // @ts-ignore
+  if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_KEY) {
+    // @ts-ignore
+    return import.meta.env.VITE_API_KEY;
   }
-  return key;
+  
+  // 2. Try Create React App standard (REACT_APP_API_KEY)
+  if (typeof process !== 'undefined' && process.env && process.env.REACT_APP_API_KEY) {
+    return process.env.REACT_APP_API_KEY;
+  }
+
+  // 3. Fallback to plain API_KEY (Node.js or custom config - rarely works in browser)
+  if (typeof process !== 'undefined' && process.env && process.env.API_KEY) {
+    return process.env.API_KEY;
+  }
+
+  console.warn("No API Key found. Please set VITE_API_KEY in your environment variables on Vercel.");
+  return "";
 };
 
 // --- USAGE TRACKING SYSTEM ---
