@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { LayoutDashboard, Receipt, MessageSquareText, PieChart, CreditCard, RotateCcw, AlertTriangle, X, CalendarRange, Download, Upload, Save, HardDrive, Check, Info, TrendingUp, Loader2, StopCircle, Wallet } from 'lucide-react';
+import { LayoutDashboard, Receipt, MessageSquareText, PieChart, CreditCard, RotateCcw, AlertTriangle, X, CalendarRange, Download, Upload, Save, HardDrive, Check, Info, TrendingUp, Loader2, StopCircle, Wallet, CheckCircle } from 'lucide-react';
 import { View, Transaction, Category, Subscription } from '../types';
 
 interface SidebarProps {
@@ -81,11 +81,45 @@ const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const getBackupStatus = () => {
-    if (!lastBackupDate) return { color: 'text-danger', icon: <AlertTriangle size={14}/>, text: 'No backup found' };
+    // 1. NO BACKUP (Red)
+    if (!lastBackupDate) {
+        return { 
+            color: 'text-danger', 
+            bg: 'bg-danger/10 border-danger/20',
+            icon: <AlertTriangle size={12}/>, 
+            text: 'No Backup' 
+        };
+    }
+
     const diffHours = (Date.now() - lastBackupDate) / (1000 * 60 * 60);
-    if (diffHours < 24) return { color: 'text-primary', icon: <Check size={14}/>, text: 'Synced today' };
-    if (diffHours < 72) return { color: 'text-accent', icon: <Save size={14}/>, text: 'Backup recommended' };
-    return { color: 'text-danger', icon: <AlertTriangle size={14}/>, text: 'Backup overdue' };
+
+    // 2. TODAY - < 24 Hours (Green)
+    if (diffHours < 24) {
+        return { 
+            color: 'text-primary', 
+            bg: 'bg-primary/10 border-primary/20',
+            icon: <CheckCircle size={12}/>, 
+            text: 'Synced Today' 
+        };
+    }
+    
+    // 3. RECENT - < 7 Days (Orange/Yellow)
+    if (diffHours < 168) { 
+        return { 
+            color: 'text-accent', 
+            bg: 'bg-accent/10 border-accent/20',
+            icon: <Save size={12}/>, 
+            text: 'Recent Backup' 
+        };
+    }
+
+    // 4. OVERDUE - > 7 Days (Red)
+    return { 
+        color: 'text-danger', 
+        bg: 'bg-danger/10 border-danger/20',
+        icon: <AlertTriangle size={12}/>, 
+        text: 'Backup Overdue' 
+    };
   };
 
   const status = getBackupStatus();
@@ -158,8 +192,8 @@ const Sidebar: React.FC<SidebarProps> = ({
           )}
 
           <div className="flex items-center justify-between px-2 mb-2">
-             <div className="text-xs font-semibold text-muted uppercase tracking-wider">Device Storage</div>
-             <div className={`flex items-center gap-1 text-[10px] font-medium ${status.color} bg-white/5 px-2 py-0.5 rounded-full`}>
+             <div className="text-xs font-semibold text-muted uppercase tracking-wider">Storage</div>
+             <div className={`flex items-center gap-1.5 text-[10px] font-bold ${status.color} ${status.bg} border px-2 py-1 rounded-full shadow-sm`}>
                 {status.icon}
                 {status.text}
              </div>
