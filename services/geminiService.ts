@@ -62,6 +62,15 @@ const trackApiCost = (cost: number) => {
 };
 
 /**
+ * Helper to clean JSON strings from Markdown code blocks
+ */
+const cleanJsonString = (str: string): string => {
+  if (!str) return "{}";
+  // Remove ```json ... ``` or just ``` ... ```
+  return str.replace(/```json\n?|```\n?/g, "").replace(/```/g, "").trim();
+};
+
+/**
  * CORE SECURE GENERATOR
  * Handles the logic of choosing between Client-Side SDK (Dev) and Server-Side Proxy (Prod)
  */
@@ -92,9 +101,15 @@ async function secureGenerateContent(params: {
     body: JSON.stringify(params)
   });
 
+  // Check for HTML response (common when running locally without proxy/API route)
+  const contentType = response.headers.get("content-type");
+  if (contentType && contentType.includes("text/html")) {
+    throw new Error("Local Proxy Error: The app tried to call '/api/ai' but received HTML. If running locally, please add 'VITE_API_KEY' to your .env file.");
+  }
+
   if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err.error || 'Server Proxy Error');
+    const err = await response.json().catch(() => ({ error: response.statusText }));
+    throw new Error(err.error || `Server Proxy Error: ${response.status}`);
   }
 
   // The server returns the full SDK response object as JSON
@@ -128,24 +143,26 @@ export const analyzeTransaction = async (
       }
     `;
 
+    // FIX: Removed thinkingConfig (not supported by Flash Lite)
     const response = await secureGenerateContent({
       model: "gemini-flash-lite-latest",
       contents: prompt,
       config: {
         responseMimeType: "application/json",
-        thinkingConfig: { thinkingBudget: 0 },
         temperature: 0.1,
       },
     });
     
     trackApiCost(COST_TABLE.TRANSACTION);
 
-    // Handle potential structure differences between SDK response and JSON proxy response
+    // FIX: Handle both SDK object (getter) and serialized JSON object (plain prop)
     const text = response.text || response?.candidates?.[0]?.content?.parts?.[0]?.text;
     
     if (!text) return null;
 
-    const result = JSON.parse(text);
+    // FIX: Clean markdown before parsing
+    const cleanText = cleanJsonString(text);
+    const result = JSON.parse(cleanText);
     
     let matchedCategory = categories.find(
       c => c.name.toLowerCase() === result.category.toLowerCase()
@@ -205,7 +222,8 @@ export const analyzeReceiptImage = async (base64Image: string): Promise<Partial<
 
     const jsonText = response.text || response?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (jsonText) {
-      return JSON.parse(jsonText);
+      const cleanText = cleanJsonString(jsonText);
+      return JSON.parse(cleanText);
     }
     return null;
 
@@ -250,7 +268,7 @@ export const chatWithData = async (
 
   } catch (error) {
     console.error("Error in chat:", error);
-    return "Sorry, I encountered an error analyzing your data.";
+    return "Sorry, I encountered an error. Please check your API Key or network connection.";
   }
 };
 
@@ -291,6 +309,6 @@ export const generateSpendingInsights = async (
 
   } catch (error) {
     console.error("Error generating insights:", error);
-    return "Error generating insights. Please try again later.";
+    return "Error generating insights. Please try again later or check your API configuration.";
   }
 };
