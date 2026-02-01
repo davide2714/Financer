@@ -1,51 +1,91 @@
 
-import { GoogleGenAI } from "@google/genai";
-
 export const config = {
-  runtime: 'edge', // Usa Edge Runtime per performance migliori
+  runtime: 'edge',
 };
 
 export default async function handler(req) {
-  // 1. Method Check
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405 });
   }
 
   try {
-    // 2. Load API Key securely from Server Environment
-    // Supporta API_KEY (come impostato dall'utente), GEMINI_API_KEY, e VITE_API_KEY
+    // 1. Load API Key
     const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY || process.env.VITE_API_KEY;
 
     if (!apiKey) {
       return new Response(JSON.stringify({ 
-        error: 'Configuration Error: No API Key found on server. Please ensure API_KEY is set in Vercel Environment Variables.' 
+        error: 'Configuration Error: No API Key found. Set API_KEY in Vercel Environment Variables.' 
       }), { status: 500 });
     }
 
-    // 3. Parse Request
+    // 2. Parse Request
     const { model, contents, config } = await req.json();
 
-    // 4. Initialize Gemini
-    const ai = new GoogleGenAI({ apiKey });
+    // 3. Normalize 'contents' for REST API
+    // SDK accepts strings/objects, REST strictly wants { parts: [...] } structure
+    let formattedContents = contents;
     
-    // 5. Generate Content
-    const response = await ai.models.generateContent({
-      model: model || 'gemini-flash-lite-latest',
-      contents,
-      config
+    if (typeof contents === 'string') {
+        formattedContents = [{ role: 'user', parts: [{ text: contents }] }];
+    } else if (Array.isArray(contents)) {
+        formattedContents = contents.map(c => {
+             if (typeof c === 'string') return { role: 'user', parts: [{ text: c }] };
+             // If missing 'parts' but has 'text', wrap it
+             if (!c.parts && c.text) return { role: 'user', parts: [{ text: c.text }] };
+             return c;
+        });
+    } else if (typeof contents === 'object' && !contents.parts) {
+        // Fallback for simple objects
+        formattedContents = [{ role: 'user', parts: [{ text: JSON.stringify(contents) }] }];
+    } else if (typeof contents === 'object' && contents.parts) {
+        // Single Content object -> wrap in array
+        formattedContents = [contents];
+    }
+
+    // 4. Normalize 'config' -> generationConfig & systemInstruction
+    const generationConfig = { ...config };
+    let systemInstruction = undefined;
+    
+    // Extract systemInstruction to top-level for REST
+    if (generationConfig.systemInstruction) {
+        systemInstruction = {
+            parts: [{ text: generationConfig.systemInstruction }]
+        };
+        delete generationConfig.systemInstruction;
+    }
+
+    // 5. Raw Fetch to Google API
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: formattedContents,
+        generationConfig,
+        ...(systemInstruction && { systemInstruction })
+      })
     });
 
-    // 6. Return Data
-    return new Response(JSON.stringify(response), {
+    const data = await response.json();
+
+    // 6. Handle Google API Errors
+    if (!response.ok) {
+        // Extract readable error from Google response
+        const googleError = data.error?.message || `Google API Error: ${response.status}`;
+        throw new Error(googleError);
+    }
+
+    // 7. Success
+    return new Response(JSON.stringify(data), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
 
   } catch (error) {
-    console.error("Serverless Function Error:", error);
+    console.error("AI Proxy Error:", error);
     return new Response(JSON.stringify({ 
-      error: 'AI Processing Failed', 
-      details: error.message 
+      error: error.message || 'Unknown Server Error'
     }), { status: 500 });
   }
 }

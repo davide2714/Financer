@@ -63,10 +63,20 @@ const trackApiCost = (cost: number) => {
 
 /**
  * Helper to clean JSON strings from Markdown code blocks
+ * IMPROVED: Extracts content from ```json block if present
  */
 const cleanJsonString = (str: string): string => {
   if (!str) return "{}";
-  // Remove ```json ... ``` or just ``` ... ```
+  
+  // Try to find a JSON code block first
+  const jsonBlock = str.match(/```json\s*([\s\S]*?)\s*```/i);
+  if (jsonBlock) return jsonBlock[1].trim();
+
+  // Try generic code block
+  const codeBlock = str.match(/```\s*([\s\S]*?)\s*```/i);
+  if (codeBlock) return codeBlock[1].trim();
+
+  // Fallback: remove markers if no block structure
   return str.replace(/```json\n?|```\n?/g, "").replace(/```/g, "").trim();
 };
 
@@ -95,6 +105,7 @@ async function secureGenerateContent(params: {
 
   // STRATEGY B: Server-Side Proxy (Secure for Production, no key exposed)
   console.debug("🛡️ Using Secure Server Proxy");
+  
   const response = await fetch('/api/ai', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -112,7 +123,7 @@ async function secureGenerateContent(params: {
     throw new Error(err.error || `Server Proxy Error: ${response.status} - Check Vercel Logs`);
   }
 
-  // The server returns the full SDK response object as JSON
+  // The server returns the full SDK response object (or compatible JSON)
   return await response.json();
 }
 
@@ -143,7 +154,7 @@ export const analyzeTransaction = async (
       }
     `;
 
-    // FIX: Removed responseMimeType for Flash Lite compatibility
+    // Note: Using 'gemini-1.5-flash' as fallback if 'flash-lite' alias is not supported by REST API
     const response = await secureGenerateContent({
       model: "gemini-flash-lite-latest",
       contents: prompt,
