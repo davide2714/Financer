@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Plus, Search, Filter, Trash2, Edit2, Tag, Loader2, Upload, FileText, CheckCircle, X, Save, FileDigit, AlertTriangle, Download, Calendar, Check, ChevronDown } from 'lucide-react';
+import { Plus, Search, Filter, Trash2, Edit2, Tag, Loader2, Upload, FileText, CheckCircle, X, Save, FileDigit, AlertTriangle, Download, Calendar, Check, ChevronDown, Mail } from 'lucide-react';
 import { Transaction, Category } from '../types';
 import { analyzeTransaction } from '../services/geminiService';
 
@@ -170,8 +170,9 @@ const Transactions: React.FC<TransactionsProps> = ({
     setSelectedTxn(null);
   };
 
-  const executeExportCSV = () => {
-    if (transactions.length === 0) return;
+  // --- CSV GENERATION LOGIC ---
+  const generateCSVContent = (): string | null => {
+    if (transactions.length === 0) return null;
 
     // Filter based on range
     const filteredForExport = transactions.filter(txn => {
@@ -182,7 +183,7 @@ const Transactions: React.FC<TransactionsProps> = ({
 
     if (filteredForExport.length === 0) {
         alert("No transactions found in the selected range.");
-        return;
+        return null;
     }
 
     // Define Headers
@@ -207,8 +208,12 @@ const Transactions: React.FC<TransactionsProps> = ({
       ].join(',');
     });
 
-    // Combine Header and Rows
-    const csvContent = [headers.join(','), ...rows].join('\n');
+    return [headers.join(','), ...rows].join('\n');
+  };
+
+  const executeExportCSV = () => {
+    const csvContent = generateCSVContent();
+    if (!csvContent) return;
 
     // Create Download Link
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -225,6 +230,52 @@ const Transactions: React.FC<TransactionsProps> = ({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    
+    setIsExportModalOpen(false);
+  };
+
+  const handleEmailExport = async () => {
+    const csvContent = generateCSVContent();
+    if (!csvContent) return;
+
+    const filename = `financer_export_${exportStartDate || 'all'}.csv`;
+    const file = new File([csvContent], filename, { type: 'text/csv' });
+    const subject = encodeURIComponent("Financer Transaction Export");
+    const bodyText = "Attached you will find the exported transaction list.";
+
+    // 1. Try Web Share API (Mobile & supported Desktop)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+            await navigator.share({
+                title: 'Financer Export',
+                text: bodyText,
+                files: [file]
+            });
+            setIsExportModalOpen(false);
+            return;
+        } catch (err) {
+            console.log("Share API cancelled or failed, falling back...", err);
+        }
+    }
+
+    // 2. Fallback: Download file AND Open Mailto
+    // Since we cannot attach files via mailto, we download it and ask user to attach.
+    // If CSV is small (< 1500 chars), we could put it in body, but CSVs get big fast.
+    
+    // Trigger Download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    // Open Mail Client
+    const mailtoBody = encodeURIComponent(`I have downloaded the '${filename}' file to my device.\n\nHere are the transactions:\n\n(Please attach the downloaded file manually if needed)\n\n--\nFinancer App`);
+    window.location.href = `mailto:?subject=${subject}&body=${mailtoBody}`;
     
     setIsExportModalOpen(false);
   };
@@ -296,7 +347,7 @@ const Transactions: React.FC<TransactionsProps> = ({
               disabled={transactions.length === 0}
               className="bg-surface border border-white/10 hover:bg-white/5 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Download size={18} /> Export CSV
+              <Download size={18} /> Export
             </button>
             <button 
               onClick={() => fileInputRef.current?.click()}
@@ -556,12 +607,20 @@ const Transactions: React.FC<TransactionsProps> = ({
                   </div>
                )}
 
-               <button 
-                  onClick={executeExportCSV}
-                  className="w-full py-3 mt-4 rounded-xl bg-primary text-background font-bold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-               >
-                  <Download size={18} /> Download CSV
-               </button>
+               <div className="flex gap-3 mt-4">
+                  <button 
+                      onClick={handleEmailExport}
+                      className="flex-1 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-colors flex items-center justify-center gap-2"
+                  >
+                      <Mail size={18} /> Send Email
+                  </button>
+                  <button 
+                      onClick={executeExportCSV}
+                      className="flex-1 py-3 rounded-xl bg-primary text-background font-bold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+                  >
+                      <Download size={18} /> Download
+                  </button>
+               </div>
             </div>
           </div>
         </div>

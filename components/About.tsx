@@ -10,8 +10,44 @@ const About: React.FC = () => {
   useEffect(() => {
     try {
         const saved = localStorage.getItem('financer_api_usage');
+        
+        // Calculate current time context
+        const now = new Date();
+        const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const todayStr = now.toISOString().split('T')[0];
+
         if (saved) {
-            setApiUsage(JSON.parse(saved));
+            const data = JSON.parse(saved);
+            
+            // VISUAL RESET LOGIC:
+            // Even if we haven't made an API call yet (which writes to DB),
+            // the UI must reflect that a new period has started.
+            
+            // 1. Month Reset (Cost Estimator)
+            if (data.month !== currentMonth) {
+                data.month = currentMonth;
+                data.cost = 0;
+                data.count = 0;
+                // We also reset daily if month changed, implicitly
+                data.dailyCount = 0;
+                data.lastDate = todayStr;
+            }
+
+            // 2. Daily Reset (Free Tier Counter)
+            if (data.lastDate !== todayStr) {
+                data.dailyCount = 0;
+                data.lastDate = todayStr;
+            }
+
+            setApiUsage(data);
+        } else {
+            // Initialize empty if nothing saved
+            setApiUsage({ 
+                month: currentMonth, 
+                cost: 0, 
+                count: 0, 
+                dailyCount: 0 
+            });
         }
         
         // Check mode
