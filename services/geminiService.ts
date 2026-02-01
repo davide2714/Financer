@@ -109,7 +109,7 @@ async function secureGenerateContent(params: {
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ error: response.statusText }));
-    throw new Error(err.error || `Server Proxy Error: ${response.status}`);
+    throw new Error(err.error || `Server Proxy Error: ${response.status} - Check Vercel Logs`);
   }
 
   // The server returns the full SDK response object as JSON
@@ -135,7 +135,7 @@ export const analyzeTransaction = async (
       2. Categorize into one of: [${categoryList}].
       3. Determine type: INCOME or EXPENSE.
 
-      Output JSON:
+      Output strictly valid JSON:
       {
         "merchant": "Clean Name",
         "category": "Category Name",
@@ -143,12 +143,11 @@ export const analyzeTransaction = async (
       }
     `;
 
-    // FIX: Removed thinkingConfig (not supported by Flash Lite)
+    // FIX: Removed responseMimeType for Flash Lite compatibility
     const response = await secureGenerateContent({
       model: "gemini-flash-lite-latest",
       contents: prompt,
       config: {
-        responseMimeType: "application/json",
         temperature: 0.1,
       },
     });
@@ -183,6 +182,7 @@ export const analyzeTransaction = async (
 
   } catch (error) {
     console.error("Error analyzing transaction:", error);
+    // Return null so local fallback can take over
     return null;
   }
 };
@@ -266,9 +266,10 @@ export const chatWithData = async (
 
     return (response.text || response?.candidates?.[0]?.content?.parts?.[0]?.text) || "I couldn't generate a response.";
 
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error in chat:", error);
-    return "Sorry, I encountered an error. Please check your API Key or network connection.";
+    // Propagate the specific error message to the chat UI
+    return `Error: ${error.message || "Unknown error occurred"}. Please check your API Key on Vercel.`;
   }
 };
 
@@ -307,8 +308,9 @@ export const generateSpendingInsights = async (
 
     return (response.text || response?.candidates?.[0]?.content?.parts?.[0]?.text) || "Could not generate insights.";
 
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating insights:", error);
-    return "Error generating insights. Please try again later or check your API configuration.";
+    // Return the actual error so the UI can show it (e.g., "500: API Key Missing")
+    return `Error: ${error.message || "Failed to connect to AI Service"}`;
   }
 };

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Transaction, Category } from '../types';
 import { generateSpendingInsights } from '../services/geminiService';
-import { Calendar, Sparkles, Loader2, ArrowRight, TrendingUp, XCircle } from 'lucide-react';
+import { Calendar, Sparkles, Loader2, ArrowRight, TrendingUp, XCircle, AlertTriangle } from 'lucide-react';
 
 interface SpendingInsightsProps {
   transactions: Transaction[];
@@ -79,6 +79,8 @@ const SpendingInsights: React.FC<SpendingInsightsProps> = ({
   };
 
   const stats = periodStats();
+
+  const isError = analysis?.startsWith("Error:");
 
   // Custom Markdown Styles for the Report
   const MarkdownComponents = {
@@ -165,30 +167,44 @@ const SpendingInsights: React.FC<SpendingInsightsProps> = ({
 
       {/* Results Section */}
       {analysis ? (
-        <div className="bg-surface border border-white/5 rounded-2xl p-8 animate-fade-in-up shadow-2xl relative overflow-hidden">
+        <div className={`bg-surface border ${isError ? 'border-danger/30' : 'border-white/5'} rounded-2xl p-8 animate-fade-in-up shadow-2xl relative overflow-hidden`}>
              {/* Decorative Background */}
              <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-                <TrendingUp size={200} />
+                {isError ? <AlertTriangle size={200} className="text-danger" /> : <TrendingUp size={200} />}
              </div>
 
              <div className="relative z-10">
                 <div className="flex items-start justify-between mb-6">
                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-                            <Sparkles size={20} />
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isError ? 'bg-danger/20 text-danger' : 'bg-primary/20 text-primary'}`}>
+                            {isError ? <AlertTriangle size={20} /> : <Sparkles size={20} />}
                         </div>
-                        <h3 className="text-2xl font-bold text-white m-0">AI Financial Report</h3>
+                        <h3 className={`text-2xl font-bold m-0 ${isError ? 'text-danger' : 'text-white'}`}>
+                            {isError ? 'Analysis Failed' : 'AI Financial Report'}
+                        </h3>
                     </div>
                     <button onClick={handleClearAnalysis} className="text-muted hover:text-white transition-colors flex items-center gap-1 text-sm">
                         <XCircle size={16}/> Clear Report
                     </button>
                 </div>
                 
-                <div className="font-sans">
-                    <ReactMarkdown components={MarkdownComponents}>
-                        {analysis}
-                    </ReactMarkdown>
-                </div>
+                {isError ? (
+                    <div className="bg-danger/10 border border-danger/20 rounded-xl p-4 text-danger-50">
+                        <p className="font-bold mb-2">Something went wrong while connecting to the AI.</p>
+                        <code className="block bg-black/30 p-3 rounded text-sm font-mono whitespace-pre-wrap text-danger">
+                            {analysis}
+                        </code>
+                        <p className="text-sm mt-4 text-muted">
+                            Tip: If you are on Vercel, check that your <code>API_KEY</code> is set in the Project Settings (Environment Variables).
+                        </p>
+                    </div>
+                ) : (
+                    <div className="font-sans">
+                        <ReactMarkdown components={MarkdownComponents}>
+                            {analysis}
+                        </ReactMarkdown>
+                    </div>
+                )}
              </div>
         </div>
       ) : (

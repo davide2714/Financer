@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Image as ImageIcon, Loader2, Bot, User, Sparkles, Trash2 } from 'lucide-react';
+import { Send, Image as ImageIcon, Loader2, Bot, User, Sparkles, Trash2, AlertTriangle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Message, Transaction, Category } from '../types';
 import { chatWithData, analyzeReceiptImage } from '../services/geminiService';
@@ -70,7 +70,7 @@ const CopilotAI: React.FC<CopilotAIProps> = ({
       const errorMsg: Message = {
         id: Date.now().toString(),
         role: 'model',
-        content: "Sorry, I encountered an error. Please try again.",
+        content: "Error: Unable to process request. Please try again.",
         timestamp: Date.now()
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -182,37 +182,46 @@ const CopilotAI: React.FC<CopilotAIProps> = ({
 
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
-            >
+          {messages.map((msg) => {
+            const isError = msg.content.startsWith('Error:');
+            return (
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                  msg.role === 'user' ? 'bg-secondary text-white' : 'bg-primary text-background'
-                }`}
+                key={msg.id}
+                className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
               >
-                {msg.role === 'user' ? <User size={16} /> : <Bot size={16} />}
-              </div>
-              <div
-                className={`max-w-[80%] rounded-2xl p-4 ${
-                  msg.role === 'user'
-                    ? 'bg-secondary/10 text-white rounded-tr-none'
-                    : 'bg-white/5 text-muted rounded-tl-none'
-                }`}
-              >
-                <div className="text-sm">
-                    {msg.role === 'user' ? (
-                        <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-                    ) : (
-                        <ReactMarkdown components={MarkdownComponents}>
-                            {msg.content}
-                        </ReactMarkdown>
-                    )}
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                    msg.role === 'user' 
+                        ? 'bg-secondary text-white' 
+                        : (isError ? 'bg-danger text-white' : 'bg-primary text-background')
+                  }`}
+                >
+                  {msg.role === 'user' ? <User size={16} /> : (isError ? <AlertTriangle size={16}/> : <Bot size={16} />)}
+                </div>
+                <div
+                  className={`max-w-[80%] rounded-2xl p-4 ${
+                    msg.role === 'user'
+                      ? 'bg-secondary/10 text-white rounded-tr-none'
+                      : (isError ? 'bg-danger/10 border border-danger/20 text-danger-50 rounded-tl-none' : 'bg-white/5 text-muted rounded-tl-none')
+                  }`}
+                >
+                  <div className="text-sm">
+                      {msg.role === 'user' ? (
+                          <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                      ) : (
+                          isError ? (
+                              <p className="whitespace-pre-wrap leading-relaxed font-mono text-xs">{msg.content}</p>
+                          ) : (
+                              <ReactMarkdown components={MarkdownComponents}>
+                                  {msg.content}
+                              </ReactMarkdown>
+                          )
+                      )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           {isProcessing && (
             <div className="flex gap-4">
               <div className="w-8 h-8 rounded-full bg-primary text-background flex items-center justify-center shrink-0">
