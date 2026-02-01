@@ -63,7 +63,6 @@ const trackApiCost = (cost: number) => {
 
 /**
  * Helper to clean JSON strings from Markdown code blocks
- * IMPROVED: Extracts content from ```json block if present
  */
 const cleanJsonString = (str: string): string => {
   if (!str) return "{}";
@@ -82,7 +81,6 @@ const cleanJsonString = (str: string): string => {
 
 /**
  * CORE SECURE GENERATOR
- * Handles the logic of choosing between Client-Side SDK (Dev) and Server-Side Proxy (Prod)
  */
 async function secureGenerateContent(params: {
   model: string;
@@ -103,7 +101,7 @@ async function secureGenerateContent(params: {
     return response;
   }
 
-  // STRATEGY B: Server-Side Proxy (Secure for Production, no key exposed)
+  // STRATEGY B: Server-Side Proxy (Secure for Production)
   console.debug("🛡️ Using Secure Server Proxy");
   
   const response = await fetch('/api/ai', {
@@ -120,10 +118,10 @@ async function secureGenerateContent(params: {
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ error: response.statusText }));
-    throw new Error(err.error || `Server Proxy Error: ${response.status} - Check Vercel Logs`);
+    // Return the actual Google error message if available
+    throw new Error(err.error || `Server Proxy Error: ${response.status}`);
   }
 
-  // The server returns the full SDK response object (or compatible JSON)
   return await response.json();
 }
 
@@ -154,9 +152,9 @@ export const analyzeTransaction = async (
       }
     `;
 
-    // Note: Using 'gemini-1.5-flash' as fallback if 'flash-lite' alias is not supported by REST API
+    // CHANGED: Using 'gemini-2.5-flash' which is more lenient on free tier than Pro or Lite
     const response = await secureGenerateContent({
-      model: "gemini-flash-lite-latest",
+      model: "gemini-2.5-flash", 
       contents: prompt,
       config: {
         temperature: 0.1,
@@ -165,12 +163,10 @@ export const analyzeTransaction = async (
     
     trackApiCost(COST_TABLE.TRANSACTION);
 
-    // FIX: Handle both SDK object (getter) and serialized JSON object (plain prop)
     const text = response.text || response?.candidates?.[0]?.content?.parts?.[0]?.text;
     
     if (!text) return null;
 
-    // FIX: Clean markdown before parsing
     const cleanText = cleanJsonString(text);
     const result = JSON.parse(cleanText);
     
@@ -193,7 +189,6 @@ export const analyzeTransaction = async (
 
   } catch (error) {
     console.error("Error analyzing transaction:", error);
-    // Return null so local fallback can take over
     return null;
   }
 };
@@ -201,8 +196,9 @@ export const analyzeTransaction = async (
 // 2. Receipt Analysis
 export const analyzeReceiptImage = async (base64Image: string): Promise<Partial<Transaction> | null> => {
   try {
+    // CHANGED: Using 'gemini-2.5-flash' for receipt analysis (multimodal free tier)
     const response = await secureGenerateContent({
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       contents: {
         parts: [
           {
@@ -263,8 +259,9 @@ export const chatWithData = async (
       ${recentTxns}
     `;
 
+    // CHANGED: Using 'gemini-2.5-flash' for chat (fast and free tier friendly)
     const response = await secureGenerateContent({
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       contents: [
         { role: 'user', parts: [{ text: query }] }
       ],
@@ -279,8 +276,8 @@ export const chatWithData = async (
 
   } catch (error: any) {
     console.error("Error in chat:", error);
-    // Propagate the specific error message to the chat UI
-    return `Error: ${error.message || "Unknown error occurred"}. Please check your API Key on Vercel.`;
+    // Propagate the specific error message (e.g., "403 Forbidden")
+    throw new Error(error.message || "Unknown error occurred");
   }
 };
 
@@ -309,8 +306,9 @@ export const generateSpendingInsights = async (
       Provide actionable tips and identify leaks. Markdown format.
     `;
 
+    // CHANGED: Using 'gemini-2.5-flash' for insights
     const response = await secureGenerateContent({
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       contents: prompt,
       config: { temperature: 0.3 },
     });
@@ -321,7 +319,7 @@ export const generateSpendingInsights = async (
 
   } catch (error: any) {
     console.error("Error generating insights:", error);
-    // Return the actual error so the UI can show it (e.g., "500: API Key Missing")
-    return `Error: ${error.message || "Failed to connect to AI Service"}`;
+    // Return the actual error
+    return `Error: ${error.message}`;
   }
 };

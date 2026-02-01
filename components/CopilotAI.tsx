@@ -65,12 +65,12 @@ const CopilotAI: React.FC<CopilotAIProps> = ({
       };
 
       setMessages(prev => [...prev, botMsg]);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
       const errorMsg: Message = {
         id: Date.now().toString(),
         role: 'model',
-        content: "Error: Unable to process request. Please try again.",
+        content: `Error: ${error.message || "Unknown error occurred"}.`,
         timestamp: Date.now()
       };
       setMessages(prev => [...prev, errorMsg]);
@@ -167,7 +167,7 @@ const CopilotAI: React.FC<CopilotAIProps> = ({
             </div>
             <div>
               <h2 className="font-bold text-white">Financer AI</h2>
-              <p className="text-xs text-muted">Powered by Gemini 3 Pro</p>
+              <p className="text-xs text-muted">Powered by Gemini Flash</p>
             </div>
           </div>
           <button 
