@@ -379,6 +379,11 @@ const App: React.FC = () => {
     }
   }, [transactions.length, lastBackupDate]);
 
+  // Close calculator when changing views
+  useEffect(() => {
+    setIsCalculatorOpen(false);
+  }, [currentView]);
+
   // Handle Export Presets Calculation
   useEffect(() => {
     if (!isExportModalOpen) return;
@@ -823,16 +828,20 @@ const App: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-secondary/5 pointer-events-none" />
         {renderView()}
 
-        {/* CALCULATOR FLOATING BUTTON & WIDGET */}
-        <button 
-           onClick={() => setIsCalculatorOpen(!isCalculatorOpen)}
-           className={`fixed bottom-6 right-6 p-4 rounded-full shadow-2xl z-50 transition-all duration-300 hover:scale-105 ${isCalculatorOpen ? 'bg-white text-black rotate-45' : 'bg-primary text-background'}`}
-           title="Calculator"
-        >
-           {isCalculatorOpen ? <X size={24} /> : <CalculatorIcon size={24} />}
-        </button>
+        {/* CALCULATOR FLOATING BUTTON & WIDGET - Only for Transactions & Cash Wallet */}
+        {(currentView === 'transactions' || currentView === 'cash') && (
+          <>
+            <button 
+               onClick={() => setIsCalculatorOpen(!isCalculatorOpen)}
+               className={`fixed bottom-6 right-6 p-4 rounded-full shadow-2xl z-50 transition-all duration-300 hover:scale-105 ${isCalculatorOpen ? 'bg-white text-black rotate-45' : 'bg-primary text-background'}`}
+               title="Calculator"
+            >
+               {isCalculatorOpen ? <X size={24} /> : <CalculatorIcon size={24} />}
+            </button>
 
-        {isCalculatorOpen && <Calculator onClose={() => setIsCalculatorOpen(false)} />}
+            {isCalculatorOpen && <Calculator onClose={() => setIsCalculatorOpen(false)} />}
+          </>
+        )}
       </main>
 
       {/* Backup Reminder Modal */}
