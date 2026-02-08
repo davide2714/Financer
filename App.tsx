@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Download, AlertTriangle, X, Loader2, StopCircle, Sun, Cloud, CloudRain, Snowflake, Zap, MapPin, Clock } from 'lucide-react';
+import { Download, AlertTriangle, X, Loader2, StopCircle, Sun, Cloud, CloudRain, Snowflake, Zap, MapPin, Clock, Calculator as CalculatorIcon } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import Transactions from './components/Transactions';
@@ -9,6 +9,7 @@ import Subscriptions from './components/Subscriptions';
 import About from './components/About';
 import SpendingInsights from './components/SpendingInsights';
 import CashWallet from './components/CashWallet';
+import Calculator from './components/Calculator';
 import { View, Transaction, Category, Subscription, Message } from './types';
 import { INITIAL_TRANSACTIONS, INITIAL_CATEGORIES, INITIAL_SUBSCRIPTIONS } from './constants';
 import { analyzeTransaction } from './services/geminiService';
@@ -329,6 +330,7 @@ const App: React.FC = () => {
   
   const [showBackupReminder, setShowBackupReminder] = useState(false);
   const [isChatProcessing, setIsChatProcessing] = useState(false);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
   // --- EXPORT STATE ---
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -820,6 +822,17 @@ const App: React.FC = () => {
 
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-secondary/5 pointer-events-none" />
         {renderView()}
+
+        {/* CALCULATOR FLOATING BUTTON & WIDGET */}
+        <button 
+           onClick={() => setIsCalculatorOpen(!isCalculatorOpen)}
+           className={`fixed bottom-6 right-6 p-4 rounded-full shadow-2xl z-50 transition-all duration-300 hover:scale-105 ${isCalculatorOpen ? 'bg-white text-black rotate-45' : 'bg-primary text-background'}`}
+           title="Calculator"
+        >
+           {isCalculatorOpen ? <X size={24} /> : <CalculatorIcon size={24} />}
+        </button>
+
+        {isCalculatorOpen && <Calculator onClose={() => setIsCalculatorOpen(false)} />}
       </main>
 
       {/* Backup Reminder Modal */}
