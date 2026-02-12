@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Plus, Search, Filter, Trash2, Edit2, Tag, Loader2, Upload, FileText, CheckCircle, X, Save, FileDigit, AlertTriangle, Download, Calendar, Check, ChevronDown, Mail } from 'lucide-react';
+import { Plus, Search, Filter, Trash2, Edit2, Tag, Loader2, Upload, FileText, CheckCircle, X, Save, FileDigit, AlertTriangle, Download, Calendar, Check, ChevronDown, Mail, Banknote } from 'lucide-react';
 import { Transaction, Category } from '../types';
 import { analyzeTransaction } from '../services/geminiService';
 
@@ -506,7 +506,15 @@ const Transactions: React.FC<TransactionsProps> = ({
                         >
                         <td className="p-4 text-muted font-mono text-sm">{txn.date}</td>
                         <td className="p-4 font-medium text-white group-hover:text-primary transition-colors">
-                            {txn.merchant}
+                            <div className="flex items-center gap-2">
+                                <span>{txn.merchant}</span>
+                                {txn.paymentMethod === 'cash' && (
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/10 text-muted border border-white/10 text-[10px] font-mono" title="Cash Transaction">
+                                        <Banknote size={10} />
+                                        <span>CASH</span>
+                                    </span>
+                                )}
+                            </div>
                         </td>
                         <td className="p-4">
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" style={{ backgroundColor: `${category?.color}20`, color: category?.color }}>
