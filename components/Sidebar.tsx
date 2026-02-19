@@ -45,6 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     { id: 'subscriptions', label: 'Subscriptions', icon: <CalendarRange size={20} /> },
     { id: 'insights', label: 'Spending Insights', icon: <TrendingUp size={20} /> },
     { id: 'budget', label: 'Budget & Goals', icon: <PieChart size={20} /> },
+    { id: 'notes', label: 'Notes', icon: <MessageSquareText size={20} /> },
     { id: 'ai-copilot', label: 'Copilot AI', icon: <MessageSquareText size={20} /> },
     { id: 'about', label: 'About & Privacy', icon: <Info size={20} /> },
   ];

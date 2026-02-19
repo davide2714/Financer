@@ -10,6 +10,7 @@ import About from './components/About';
 import SpendingInsights from './components/SpendingInsights';
 import CashWallet from './components/CashWallet';
 import Calculator from './components/Calculator';
+import Notes from './components/Notes';
 import { View, Transaction, Category, Subscription, Message } from './types';
 import { INITIAL_TRANSACTIONS, INITIAL_CATEGORIES, INITIAL_SUBSCRIPTIONS } from './constants';
 import { analyzeTransaction } from './services/geminiService';
@@ -798,6 +799,8 @@ const App: React.FC = () => {
                     dateRange={analysisRange}
                     onDateRangeChange={setAnalysisRange}
                 />;
+      case 'notes':
+        return <Notes />;
       case 'about':
         return <About />;
       default:

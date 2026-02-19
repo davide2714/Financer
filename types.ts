@@ -36,7 +36,14 @@ export interface Message {
   isTyping?: boolean;
 }
 
-export type View = 'dashboard' | 'transactions' | 'ai-copilot' | 'budget' | 'subscriptions' | 'about' | 'insights' | 'cash';
+export interface Note {
+  id: string;
+  content: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type View = 'dashboard' | 'transactions' | 'ai-copilot' | 'budget' | 'subscriptions' | 'about' | 'insights' | 'cash' | 'notes';
 
 export interface MonthlyStats {
   month: string;
