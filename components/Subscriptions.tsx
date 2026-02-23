@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Trash2, Edit2, X, Calendar, DollarSign, Search } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Calendar, DollarSign, Search, Check } from 'lucide-react';
 import { Subscription, Category } from '../types';
 
 interface SubscriptionsProps {
@@ -142,6 +142,13 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {filteredSubs.map(sub => {
           const cat = categories.find(c => c.id === sub.categoryId);
+          
+          // Check if paid this month (only for monthly subs)
+          // Logic: If today's day >= billing day, assume paid/processed for this month
+          const billingDay = parseInt(sub.nextBillingDate.split('-')[2]);
+          const currentDay = new Date().getDate();
+          const isPaidThisMonth = sub.isActive && sub.frequency === 'monthly' && currentDay >= billingDay;
+
           return (
             <div key={sub.id} className={`bg-surface border border-white/5 p-4 rounded-2xl group hover:border-white/10 transition-colors ${!sub.isActive ? 'opacity-60 grayscale' : ''}`}>
               <div className="flex justify-between items-start mb-4">
@@ -156,15 +163,27 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
                             <X size={24} className="text-white" />
                         </div>
                     )}
+                    {isPaidThisMonth && (
+                        <div className="absolute -bottom-1 -right-1 bg-primary text-black rounded-full p-0.5 border-2 border-surface" title="Paid this month">
+                            <Check size={10} strokeWidth={4} />
+                        </div>
+                    )}
                   </div>
                   <div>
                     <h4 className="font-bold text-white text-lg flex items-center gap-2">
                         {sub.name}
                         {!sub.isActive && <span className="text-[10px] bg-white/10 text-muted px-1.5 py-0.5 rounded uppercase tracking-wider">Inactive</span>}
                     </h4>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-white/5 text-muted border border-white/5">
-                      {sub.frequency}
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-white/5 text-muted border border-white/5">
+                        {sub.frequency}
+                        </span>
+                        {isPaidThisMonth && (
+                            <span className="text-[10px] text-primary font-bold uppercase tracking-wider flex items-center gap-1">
+                                <Check size={10} /> Paid
+                            </span>
+                        )}
+                    </div>
                   </div>
                 </div>
                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
