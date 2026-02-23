@@ -26,6 +26,7 @@ export interface Subscription {
   nextBillingDate: string;
   categoryId: string;
   logoUrl?: string;
+  isActive: boolean;
 }
 
 export interface Message {

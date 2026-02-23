@@ -27,10 +27,11 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
   const [date, setDate] = useState('');
   const [frequency, setFrequency] = useState<'monthly' | 'yearly'>('monthly');
   const [categoryId, setCategoryId] = useState('');
+  const [isActive, setIsActive] = useState(true);
 
   // Stats
   const totalMonthly = useMemo(() => {
-    return subscriptions.reduce((acc, sub) => {
+    return subscriptions.filter(s => s.isActive).reduce((acc, sub) => {
       if (sub.frequency === 'monthly') return acc + sub.amount;
       if (sub.frequency === 'yearly') return acc + (sub.amount / 12);
       return acc;
@@ -47,6 +48,8 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
       setDate(sub.nextBillingDate);
       setFrequency(sub.frequency);
       setCategoryId(sub.categoryId);
+      // Default to true if undefined (for backward compatibility)
+      setIsActive(sub.isActive ?? true);
     } else {
       setEditingSub(null);
       setName('');
@@ -54,6 +57,7 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
       setDate(new Date().toISOString().split('T')[0]);
       setFrequency('monthly');
       setCategoryId('');
+      setIsActive(true);
     }
     setIsModalOpen(true);
   };
@@ -67,7 +71,8 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
       amount: parseFloat(amount),
       nextBillingDate: date,
       frequency,
-      categoryId
+      categoryId,
+      isActive
     };
 
     if (editingSub) {
@@ -138,17 +143,25 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
         {filteredSubs.map(sub => {
           const cat = categories.find(c => c.id === sub.categoryId);
           return (
-            <div key={sub.id} className="bg-surface border border-white/5 p-4 rounded-2xl group hover:border-white/10 transition-colors">
+            <div key={sub.id} className={`bg-surface border border-white/5 p-4 rounded-2xl group hover:border-white/10 transition-colors ${!sub.isActive ? 'opacity-60 grayscale' : ''}`}>
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-center gap-3">
                   <div 
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold text-white shadow-inner"
+                    className="w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold text-white shadow-inner relative"
                     style={{ backgroundColor: `${cat?.color}20`, color: cat?.color }}
                   >
                     {sub.name.charAt(0)}
+                    {!sub.isActive && (
+                        <div className="absolute inset-0 bg-black/60 rounded-xl flex items-center justify-center">
+                            <X size={24} className="text-white" />
+                        </div>
+                    )}
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-lg">{sub.name}</h4>
+                    <h4 className="font-bold text-white text-lg flex items-center gap-2">
+                        {sub.name}
+                        {!sub.isActive && <span className="text-[10px] bg-white/10 text-muted px-1.5 py-0.5 rounded uppercase tracking-wider">Inactive</span>}
+                    </h4>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-white/5 text-muted border border-white/5">
                       {sub.frequency}
                     </span>
@@ -261,6 +274,20 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
                   </select>
                 </div>
               </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                 <input 
+                    type="checkbox" 
+                    id="isActive"
+                    checked={isActive}
+                    onChange={(e) => setIsActive(e.target.checked)}
+                    className="w-4 h-4 rounded border-white/10 bg-background text-primary focus:ring-primary/50"
+                 />
+                 <label htmlFor="isActive" className="text-sm text-white font-medium cursor-pointer select-none">
+                    Active Subscription
+                 </label>
+              </div>
+
               <button 
                 type="submit" 
                 className="w-full py-3 mt-2 rounded-lg bg-primary text-background font-medium hover:bg-primary/90 transition-colors"

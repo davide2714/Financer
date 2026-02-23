@@ -12,10 +12,10 @@ export const INITIAL_CATEGORIES: Category[] = [
 ];
 
 export const INITIAL_SUBSCRIPTIONS: Subscription[] = [
-  { id: '1', name: 'Netflix', amount: 15.99, frequency: 'monthly', nextBillingDate: '2024-06-15', categoryId: '5' },
-  { id: '2', name: 'Spotify', amount: 9.99, frequency: 'monthly', nextBillingDate: '2024-06-21', categoryId: '5' },
-  { id: '3', name: 'Adobe Creative Cloud', amount: 54.99, frequency: 'monthly', nextBillingDate: '2024-06-01', categoryId: '4' },
-  { id: '4', name: 'AWS', amount: 24.50, frequency: 'monthly', nextBillingDate: '2024-06-30', categoryId: '4' },
+  { id: '1', name: 'Netflix', amount: 15.99, frequency: 'monthly', nextBillingDate: '2024-06-15', categoryId: '5', isActive: true },
+  { id: '2', name: 'Spotify', amount: 9.99, frequency: 'monthly', nextBillingDate: '2024-06-21', categoryId: '5', isActive: true },
+  { id: '3', name: 'Adobe Creative Cloud', amount: 54.99, frequency: 'monthly', nextBillingDate: '2024-06-01', categoryId: '4', isActive: true },
+  { id: '4', name: 'AWS', amount: 24.50, frequency: 'monthly', nextBillingDate: '2024-06-30', categoryId: '4', isActive: true },
 ];
 
 // Empty initial transactions as requested
