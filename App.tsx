@@ -330,6 +330,10 @@ const App: React.FC = () => {
   });
   
   const [showBackupReminder, setShowBackupReminder] = useState(false);
+  const [lastReminderDismissed, setLastReminderDismissed] = useState<number | null>(() => {
+    const saved = localStorage.getItem('financer_last_reminder_dismissed');
+    return saved ? parseInt(saved) : null;
+  });
   const [isChatProcessing, setIsChatProcessing] = useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
 
@@ -365,6 +369,11 @@ const App: React.FC = () => {
   }, [spendingAnalysis]);
 
   useEffect(() => {
+    if (lastReminderDismissed) localStorage.setItem('financer_last_reminder_dismissed', lastReminderDismissed.toString());
+    else localStorage.removeItem('financer_last_reminder_dismissed');
+  }, [lastReminderDismissed]);
+
+  useEffect(() => {
     localStorage.setItem('financer_analysis_start', analysisRange.start);
     localStorage.setItem('financer_analysis_end', analysisRange.end);
   }, [analysisRange]);
@@ -372,13 +381,21 @@ const App: React.FC = () => {
   useEffect(() => {
     const hasMeaningfulData = transactions.length > 5;
     const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000; // Wait 12 hours between reminders if dismissed
+    
     const isOverdue = !lastBackupDate || (Date.now() - lastBackupDate > THREE_DAYS_MS);
+    const wasRecentlyDismissed = lastReminderDismissed && (Date.now() - lastReminderDismissed < TWELVE_HOURS_MS);
 
-    if (hasMeaningfulData && isOverdue) {
+    if (hasMeaningfulData && isOverdue && !wasRecentlyDismissed) {
         const timer = setTimeout(() => setShowBackupReminder(true), 2000);
         return () => clearTimeout(timer);
     }
-  }, [transactions.length, lastBackupDate]);
+  }, [transactions.length, lastBackupDate, lastReminderDismissed]);
+
+  const dismissBackupReminder = () => {
+    setShowBackupReminder(false);
+    setLastReminderDismissed(Date.now());
+  };
 
   // Close calculator when changing views
   useEffect(() => {
@@ -851,7 +868,7 @@ const App: React.FC = () => {
       {showBackupReminder && !isExportModalOpen && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
            <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-sm p-6 shadow-2xl relative">
-              <button onClick={() => setShowBackupReminder(false)} className="absolute top-4 right-4 text-muted hover:text-white"><X size={20} /></button>
+              <button onClick={dismissBackupReminder} className="absolute top-4 right-4 text-muted hover:text-white"><X size={20} /></button>
               <div className="flex flex-col items-center text-center mb-6">
                  <div className="w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center text-accent mb-4"><AlertTriangle size={32} /></div>
                  <h3 className="text-xl font-bold text-white mb-2">Backup Your Data</h3>
@@ -859,7 +876,7 @@ const App: React.FC = () => {
               </div>
               <div className="space-y-3">
                  <button onClick={handleExportClick} className="w-full flex items-center justify-center gap-2 py-3 bg-primary text-background font-bold rounded-xl hover:bg-primary/90 transition-colors"><Download size={18} /> Download Backup</button>
-                 <button onClick={() => setShowBackupReminder(false)} className="w-full py-3 text-muted hover:text-white text-sm">Remind me later</button>
+                 <button onClick={dismissBackupReminder} className="w-full py-3 text-muted hover:text-white text-sm">Remind me later</button>
               </div>
            </div>
         </div>

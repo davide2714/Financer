@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { LayoutDashboard, Receipt, MessageSquareText, PieChart, CreditCard, RotateCcw, AlertTriangle, X, CalendarRange, Download, Upload, Save, HardDrive, Check, Info, TrendingUp, Loader2, StopCircle, Wallet, CheckCircle } from 'lucide-react';
+import { LayoutDashboard, Receipt, MessageSquareText, PieChart, CreditCard, RotateCcw, AlertTriangle, X, CalendarRange, Download, Upload, Save, HardDrive, Check, Info, TrendingUp, Loader2, StopCircle, Wallet, CheckCircle, Sparkles } from 'lucide-react';
 import { View, Transaction, Category, Subscription } from '../types';
 
 interface SidebarProps {
@@ -46,7 +46,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     { id: 'insights', label: 'Spending Insights', icon: <TrendingUp size={20} /> },
     { id: 'budget', label: 'Budget & Goals', icon: <PieChart size={20} /> },
     { id: 'notes', label: 'Notes', icon: <MessageSquareText size={20} /> },
-    { id: 'ai-copilot', label: 'Copilot AI', icon: <MessageSquareText size={20} /> },
+    { id: 'ai-copilot', label: 'Copilot AI', icon: <Sparkles size={20} /> },
     { id: 'about', label: 'About & Privacy', icon: <Info size={20} /> },
   ];
 
