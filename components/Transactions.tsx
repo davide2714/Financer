@@ -31,6 +31,7 @@ const Transactions: React.FC<TransactionsProps> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedTxn, setSelectedTxn] = useState<Transaction | null>(null); // For Edit Mode
   const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   
   // --- VIEW FILTER STATE ---
   const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
@@ -295,7 +296,10 @@ const Transactions: React.FC<TransactionsProps> = ({
       const matchesSearch = t.merchant.toLowerCase().includes(searchTerm.toLowerCase());
       if (!matchesSearch) return false;
 
-      // 2. Date Filter
+      // 2. Category Filter
+      if (categoryFilter !== 'all' && t.categoryId !== categoryFilter) return false;
+
+      // 3. Date Filter
       if (viewFilter === 'all') return true;
 
       const txnDate = new Date(t.date);
@@ -385,6 +389,20 @@ const Transactions: React.FC<TransactionsProps> = ({
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-surface border border-white/5 rounded-lg pl-10 pr-4 py-2 text-white focus:outline-none focus:border-primary/50 transition-colors"
           />
+        </div>
+
+        <div className="relative">
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="bg-surface border border-white/5 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary/50 transition-colors appearance-none pr-10"
+          >
+            <option value="all">All Categories</option>
+            {categories.map(c => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" size={14} />
         </div>
         
         {/* Filter Dropdown */}
