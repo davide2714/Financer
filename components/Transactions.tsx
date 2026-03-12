@@ -395,14 +395,18 @@ const Transactions: React.FC<TransactionsProps> = ({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-surface border border-white/5 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary/50 transition-colors appearance-none pr-10"
+            className={`px-4 py-2 border rounded-lg focus:outline-none focus:border-primary/50 transition-colors appearance-none pr-10 ${
+              categoryFilter === 'all' 
+                ? 'bg-surface border-white/5 text-muted hover:text-white' 
+                : 'bg-primary/10 border-primary/50 text-primary'
+            }`}
           >
             <option value="all">All Categories</option>
             {categories.map(c => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" size={14} />
+          <ChevronDown className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${categoryFilter === 'all' ? 'text-muted' : 'text-primary'}`} size={14} />
         </div>
         
         {/* Filter Dropdown */}
