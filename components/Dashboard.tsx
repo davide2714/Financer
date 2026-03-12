@@ -136,7 +136,8 @@ const Dashboard: React.FC<DashboardProps> = ({
       amount: parseFloat(subAmount),
       frequency: subFrequency,
       nextBillingDate: subDate,
-      categoryId: subCategory
+      categoryId: subCategory,
+      isActive: true
     };
 
     onAddSubscription(newSub);
