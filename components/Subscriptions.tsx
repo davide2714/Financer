@@ -113,7 +113,7 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
               <Calendar size={100} />
            </div>
            <p className="text-muted text-sm uppercase font-bold tracking-wider mb-1">Monthly Cost</p>
-           <h3 className="text-4xl font-mono text-white font-bold">${totalMonthly.toFixed(2)}</h3>
+           <h3 className="text-4xl font-mono text-white font-bold">€{totalMonthly.toFixed(2)}</h3>
            <p className="text-xs text-muted mt-2">Estimated recurring spend per month</p>
         </div>
         <div className="bg-surface border border-white/5 p-6 rounded-2xl relative overflow-hidden">
@@ -121,7 +121,7 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
               <DollarSign size={100} />
            </div>
            <p className="text-muted text-sm uppercase font-bold tracking-wider mb-1">Yearly Projection</p>
-           <h3 className="text-4xl font-mono text-white font-bold">${totalYearly.toFixed(2)}</h3>
+           <h3 className="text-4xl font-mono text-white font-bold">€{totalYearly.toFixed(2)}</h3>
            <p className="text-xs text-muted mt-2">Total estimated spend for 12 months</p>
         </div>
       </div>
@@ -199,7 +199,7 @@ const Subscriptions: React.FC<SubscriptionsProps> = ({
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">Cost</span>
-                  <span className="font-mono text-white font-medium">${sub.amount.toFixed(2)}</span>
+                  <span className="font-mono text-white font-medium">€{sub.amount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">Next Bill</span>

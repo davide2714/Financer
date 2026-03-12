@@ -158,7 +158,7 @@ const CashWallet: React.FC<CashWalletProps> = ({
          <div className="relative z-10">
             <p className="text-sm font-bold text-muted uppercase tracking-wider mb-2">Cash on Hand</p>
             <h3 className="text-6xl font-mono font-bold text-white mb-6">
-                ${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                €{balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </h3>
             
             <div className="flex gap-4">
@@ -189,7 +189,7 @@ const CashWallet: React.FC<CashWalletProps> = ({
                       </div>
                       <div>
                           <p className="text-xs text-muted uppercase">Total Withdrawn</p>
-                          <p className="font-mono text-lg font-bold text-white">${totalIn.toFixed(2)}</p>
+                          <p className="font-mono text-lg font-bold text-white">€{totalIn.toFixed(2)}</p>
                       </div>
                   </div>
               </div>
@@ -201,7 +201,7 @@ const CashWallet: React.FC<CashWalletProps> = ({
                       </div>
                       <div>
                           <p className="text-xs text-muted uppercase">Cash Spent</p>
-                          <p className="font-mono text-lg font-bold text-white">${totalOut.toFixed(2)}</p>
+                          <p className="font-mono text-lg font-bold text-white">€{totalOut.toFixed(2)}</p>
                       </div>
                   </div>
               </div>
@@ -224,7 +224,7 @@ const CashWallet: React.FC<CashWalletProps> = ({
                                     cursor={{fill: '#ffffff05'}}
                                     contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px' }}
                                     itemStyle={{ color: '#f59e0b' }}
-                                    formatter={(value: number) => [`$${value.toFixed(2)}`, 'Spent']}
+                                    formatter={(value: number) => [`€${value.toFixed(2)}`, 'Spent']}
                                     labelStyle={{ color: '#a1a1aa' }}
                                 />
                                 <XAxis 
@@ -284,7 +284,7 @@ const CashWallet: React.FC<CashWalletProps> = ({
                                                 </div>
                                             </td>
                                             <td className={`p-4 text-right font-mono font-bold ${isTopUp ? 'text-primary' : 'text-white'}`}>
-                                                {isTopUp ? '+' : '-'}${t.amount.toFixed(2)}
+                                                {isTopUp ? '+' : '-'}€{t.amount.toFixed(2)}
                                             </td>
                                             {/* ISOLATED ACTION CELL - Show Edit Button Only */}
                                             <td className="p-4 text-right cursor-default" onClick={(e) => e.stopPropagation()}>
@@ -325,7 +325,7 @@ const CashWallet: React.FC<CashWalletProps> = ({
                <div>
                 <label className="block text-sm font-medium text-muted mb-1">Amount</label>
                 <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">€</span>
                     <input 
                         type="number" 
                         required

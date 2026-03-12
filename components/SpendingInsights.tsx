@@ -160,7 +160,7 @@ const SpendingInsights: React.FC<SpendingInsightsProps> = ({
             </div>
             <div>
                 <span className="text-xs text-muted">Total Bank Expense</span>
-                <p className="text-xl font-mono text-white">${stats.totalSpent.toFixed(2)}</p>
+                <p className="text-xl font-mono text-white">€{stats.totalSpent.toFixed(2)}</p>
             </div>
         </div>
       </div>

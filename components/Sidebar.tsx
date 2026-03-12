@@ -259,7 +259,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               <div className="mb-6">
                 <label className="block text-sm font-medium text-white mb-2">Current Balance</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">€</span>
                   <input 
                     type="number" 
                     required

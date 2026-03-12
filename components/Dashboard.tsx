@@ -213,7 +213,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               </div>
               <p className="text-muted mb-1 text-sm font-medium uppercase tracking-wider">Bank Balance</p>
               <h3 className={`text-4xl font-mono font-semibold ${totalBalance >= 0 ? 'text-white' : 'text-danger'}`}>
-                ${totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                €{totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </h3>
             </div>
 
@@ -223,7 +223,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               </div>
               <p className="text-muted mb-1 text-sm font-medium uppercase tracking-wider">This Month's Spend</p>
               <h3 className="text-4xl font-mono font-semibold text-white">
-                ${currentMonthStats.currentExpenses.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                €{currentMonthStats.currentExpenses.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </h3>
               <div className={`mt-4 flex items-center gap-2 text-sm ${currentMonthStats.percentChange > 0 ? 'text-danger' : 'text-primary'}`}>
                 {currentMonthStats.percentChange !== 0 && (
@@ -336,14 +336,14 @@ const Dashboard: React.FC<DashboardProps> = ({
                     fontSize={12} 
                     tickLine={false} 
                     axisLine={false} 
-                    tickFormatter={(value) => `$${value}`} 
+                    tickFormatter={(value) => `€${value}`} 
                   />
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '8px' }} 
                     itemStyle={{ color: '#fafafa' }} 
                     formatter={(value: number, name: string) => {
-                        if (name === 'balance') return [`$${value.toFixed(2)}`, 'Total Balance'];
-                        return [`$${value.toFixed(2)}`, name === 'income' ? 'Income' : 'Expenses'];
+                        if (name === 'balance') return [`€${value.toFixed(2)}`, 'Total Balance'];
+                        return [`€${value.toFixed(2)}`, name === 'income' ? 'Income' : 'Expenses'];
                     }} 
                   />
                   {/* Flow Areas */}
@@ -364,7 +364,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-semibold text-white">Recurring</h3>
               <div className="text-xs text-muted bg-white/5 px-2 py-1 rounded">
-                Total: ${subscriptions.reduce((acc, sub) => acc + sub.amount, 0).toFixed(2)}
+                Total: €{subscriptions.reduce((acc, sub) => acc + sub.amount, 0).toFixed(2)}
               </div>
             </div>
 
@@ -381,7 +381,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                   </div>
                   <div className="text-right flex items-center gap-3">
-                    <p className="font-mono font-medium text-white">${sub.amount}</p>
+                    <p className="font-mono font-medium text-white">€{sub.amount}</p>
                     <button 
                       onClick={() => onRemoveSubscription(sub.id)}
                       className="text-muted hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity"

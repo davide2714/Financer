@@ -544,7 +544,7 @@ const Transactions: React.FC<TransactionsProps> = ({
                             </span>
                         </td>
                         <td className={`p-4 text-right font-mono ${isIncome ? 'text-primary' : 'text-white'}`}>
-                            {isIncome ? '+' : ''}${txn.amount.toFixed(2)}
+                            {isIncome ? '+' : ''}€{txn.amount.toFixed(2)}
                         </td>
                         </tr>
                     );

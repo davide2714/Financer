@@ -118,7 +118,7 @@ const CopilotAI: React.FC<CopilotAIProps> = ({
         setMessages(prev => [...prev, {
           id: Date.now().toString(),
           role: 'model',
-          content: `✅ Successfully scanned receipt from **${result.merchant}** for **$${result.amount}**. Added to transactions.`,
+          content: `✅ Successfully scanned receipt from **${result.merchant}** for **€${result.amount}**. Added to transactions.`,
           timestamp: Date.now()
         }]);
       } else {
