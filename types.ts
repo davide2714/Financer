@@ -44,7 +44,20 @@ export interface Note {
   updatedAt: number;
 }
 
-export type View = 'dashboard' | 'transactions' | 'ai-copilot' | 'budget' | 'subscriptions' | 'about' | 'insights' | 'cash' | 'notes';
+export interface Goal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  secondaryTargetAmount?: number;
+  monthlyAmount: number;
+  initialAmount: number;
+  tradeInValue: number;
+  useTradeIn: boolean;
+  extraSavings: number;
+  createdAt: number;
+}
+
+export type View = 'dashboard' | 'transactions' | 'ai-copilot' | 'budget' | 'subscriptions' | 'about' | 'insights' | 'cash' | 'notes' | 'goals';
 
 export interface MonthlyStats {
   month: string;

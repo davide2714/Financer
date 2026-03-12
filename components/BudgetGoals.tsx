@@ -116,7 +116,7 @@ const BudgetGoals: React.FC<BudgetGoalsProps> = ({
       {/* Header with Navigation */}
       <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-white mb-2">Spending Breakdown</h2>
+          <h2 className="text-3xl font-bold text-white mb-2">Budget</h2>
           <div className="flex items-center gap-3">
              <div className="flex items-center bg-surface border border-white/10 rounded-lg p-1">
                 <button onClick={handlePrevMonth} className="p-1.5 hover:bg-white/5 rounded-md text-muted hover:text-white transition-colors">

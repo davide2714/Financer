@@ -11,7 +11,8 @@ import SpendingInsights from './components/SpendingInsights';
 import CashWallet from './components/CashWallet';
 import Calculator from './components/Calculator';
 import Notes from './components/Notes';
-import { View, Transaction, Category, Subscription, Message } from './types';
+import Goals from './components/Goals';
+import { View, Transaction, Category, Subscription, Message, Goal } from './types';
 import { INITIAL_TRANSACTIONS, INITIAL_CATEGORIES, INITIAL_SUBSCRIPTIONS } from './constants';
 import { analyzeTransaction } from './services/geminiService';
 
@@ -283,6 +284,16 @@ const App: React.FC = () => {
     }
   });
 
+  const [goals, setGoals] = useState<Goal[]>(() => {
+    try {
+      const saved = localStorage.getItem('financer_goals');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      console.error("Failed to parse goals", e);
+      return [];
+    }
+  });
+
   const [chatMessages, setChatMessages] = useState<Message[]>(() => {
     try {
       const saved = localStorage.getItem('financer_chat_messages');
@@ -356,6 +367,7 @@ const App: React.FC = () => {
   useEffect(() => { localStorage.setItem('financer_transactions', JSON.stringify(transactions)); }, [transactions]);
   useEffect(() => { localStorage.setItem('financer_categories', JSON.stringify(categories)); }, [categories]);
   useEffect(() => { localStorage.setItem('financer_subscriptions', JSON.stringify(subscriptions)); }, [subscriptions]);
+  useEffect(() => { localStorage.setItem('financer_goals', JSON.stringify(goals)); }, [goals]);
   useEffect(() => { localStorage.setItem('financer_chat_messages', JSON.stringify(chatMessages)); }, [chatMessages]);
   useEffect(() => {
     if (lastBackupDate) localStorage.setItem('financer_last_backup', lastBackupDate.toString());
@@ -665,6 +677,10 @@ const App: React.FC = () => {
   const handleUpdateSubscription = (id: string, updates: Partial<Subscription>) => setSubscriptions(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
   const handleRemoveSubscription = (id: string) => setSubscriptions(prev => prev.filter(s => s.id !== id));
 
+  const handleAddGoal = (goal: Goal) => setGoals(prev => [...prev, goal]);
+  const handleUpdateGoal = (id: string, updates: Partial<Goal>) => setGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+  const handleDeleteGoal = (id: string) => setGoals(prev => prev.filter(g => g.id !== id));
+
   const handleForceReset = (initialBalance: number) => {
     const incomeCatId = categories.find(c => c.name === 'Income' || c.id === '8')?.id || '8';
     const initialTxn: Transaction = {
@@ -680,6 +696,7 @@ const App: React.FC = () => {
     setChatMessages([{ id: 'welcome-' + Date.now(), role: 'model', content: "System reset complete.", timestamp: Date.now() }]);
     setLastBackupDate(null);
     setSpendingAnalysis(null); // Reset insights
+    setGoals([]); // Reset goals
     localStorage.removeItem('financer_api_usage'); // Also reset usage stats
     setCurrentView('dashboard');
   };
@@ -688,6 +705,7 @@ const App: React.FC = () => {
     if (data.transactions) setTransactions(data.transactions);
     if (data.categories) setCategories(data.categories);
     if (data.subscriptions) setSubscriptions(data.subscriptions);
+    if (data.goals) setGoals(data.goals);
     
     // Restore API Usage
     if (data.apiUsage) {
@@ -733,6 +751,7 @@ const App: React.FC = () => {
       transactions: filteredTransactions,
       categories,
       subscriptions,
+      goals,
       apiUsage,
       timestamp: Date.now(),
       exportRange,
@@ -794,6 +813,8 @@ const App: React.FC = () => {
                />;
       case 'subscriptions':
         return <Subscriptions subscriptions={subscriptions} categories={categories} onAddSubscription={handleAddSubscription} onUpdateSubscription={handleUpdateSubscription} onRemoveSubscription={handleRemoveSubscription} />;
+      case 'goals':
+        return <Goals goals={goals} onAddGoal={handleAddGoal} onUpdateGoal={handleUpdateGoal} onDeleteGoal={handleDeleteGoal} />;
       case 'ai-copilot':
         return <CopilotAI 
                 transactions={transactions} 
