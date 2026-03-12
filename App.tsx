@@ -12,7 +12,7 @@ import CashWallet from './components/CashWallet';
 import Calculator from './components/Calculator';
 import Notes from './components/Notes';
 import Goals from './components/Goals';
-import { View, Transaction, Category, Subscription, Message, Goal } from './types';
+import { View, Transaction, Category, Subscription, Message, Goal, Note } from './types';
 import { INITIAL_TRANSACTIONS, INITIAL_CATEGORIES, INITIAL_SUBSCRIPTIONS } from './constants';
 import { analyzeTransaction } from './services/geminiService';
 
@@ -294,6 +294,16 @@ const App: React.FC = () => {
     }
   });
 
+  const [notes, setNotes] = useState<Note[]>(() => {
+    try {
+      const saved = localStorage.getItem('financer_notes');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      console.error("Failed to parse notes", e);
+      return [];
+    }
+  });
+
   const [chatMessages, setChatMessages] = useState<Message[]>(() => {
     try {
       const saved = localStorage.getItem('financer_chat_messages');
@@ -368,6 +378,7 @@ const App: React.FC = () => {
   useEffect(() => { localStorage.setItem('financer_categories', JSON.stringify(categories)); }, [categories]);
   useEffect(() => { localStorage.setItem('financer_subscriptions', JSON.stringify(subscriptions)); }, [subscriptions]);
   useEffect(() => { localStorage.setItem('financer_goals', JSON.stringify(goals)); }, [goals]);
+  useEffect(() => { localStorage.setItem('financer_notes', JSON.stringify(notes)); }, [notes]);
   useEffect(() => { localStorage.setItem('financer_chat_messages', JSON.stringify(chatMessages)); }, [chatMessages]);
   useEffect(() => {
     if (lastBackupDate) localStorage.setItem('financer_last_backup', lastBackupDate.toString());
@@ -697,6 +708,7 @@ const App: React.FC = () => {
     setLastBackupDate(null);
     setSpendingAnalysis(null); // Reset insights
     setGoals([]); // Reset goals
+    setNotes([]); // Reset notes
     localStorage.removeItem('financer_api_usage'); // Also reset usage stats
     setCurrentView('dashboard');
   };
@@ -706,6 +718,12 @@ const App: React.FC = () => {
     if (data.categories) setCategories(data.categories);
     if (data.subscriptions) setSubscriptions(data.subscriptions);
     if (data.goals) setGoals(data.goals);
+    if (data.notes) setNotes(data.notes);
+    if (data.chatMessages) setChatMessages(data.chatMessages);
+    
+    // Restore Insights
+    if (data.spendingAnalysis) setSpendingAnalysis(data.spendingAnalysis);
+    if (data.analysisRange) setAnalysisRange(data.analysisRange);
     
     // Restore API Usage
     if (data.apiUsage) {
@@ -752,6 +770,10 @@ const App: React.FC = () => {
       categories,
       subscriptions,
       goals,
+      notes,
+      chatMessages,
+      spendingAnalysis,
+      analysisRange,
       apiUsage,
       timestamp: Date.now(),
       exportRange,
@@ -838,7 +860,18 @@ const App: React.FC = () => {
                     onDateRangeChange={setAnalysisRange}
                 />;
       case 'notes':
-        return <Notes />;
+        return <Notes 
+                  notes={notes} 
+                  onAddNote={(n) => setNotes(prev => [n, ...prev])}
+                  onDeleteNote={(id) => setNotes(prev => prev.filter(n => n.id !== id))}
+                  onUpdateNote={(id, content) => setNotes(prev => prev.map(n => n.id === id ? { ...n, content, updatedAt: Date.now() } : n))}
+                  onImportNotes={(newNotes) => {
+                    const existingIds = new Set(notes.map(n => n.id));
+                    const uniqueNewNotes = newNotes.filter(n => !existingIds.has(n.id));
+                    setNotes(prev => [...uniqueNewNotes, ...prev]);
+                    return uniqueNewNotes.length;
+                  }}
+               />;
       case 'about':
         return <About />;
       default:

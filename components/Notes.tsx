@@ -2,29 +2,25 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2, Download, Upload, Save, Edit2, X, Check } from 'lucide-react';
 import { Note } from '../types';
 
-const Notes: React.FC = () => {
-  const [notes, setNotes] = useState<Note[]>([]);
+interface NotesProps {
+  notes: Note[];
+  onAddNote: (note: Note) => void;
+  onDeleteNote: (id: string) => void;
+  onUpdateNote: (id: string, content: string) => void;
+  onImportNotes: (notes: Note[]) => number;
+}
+
+const Notes: React.FC<NotesProps> = ({ 
+  notes, 
+  onAddNote, 
+  onDeleteNote, 
+  onUpdateNote,
+  onImportNotes 
+}) => {
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
   const [newNoteContent, setNewNoteContent] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Load from localStorage on mount
-  useEffect(() => {
-    const savedNotes = localStorage.getItem('financer_notes');
-    if (savedNotes) {
-      try {
-        setNotes(JSON.parse(savedNotes));
-      } catch (e) {
-        console.error('Failed to parse notes', e);
-      }
-    }
-  }, []);
-
-  // Save to localStorage whenever notes change
-  useEffect(() => {
-    localStorage.setItem('financer_notes', JSON.stringify(notes));
-  }, [notes]);
 
   const handleAddNote = () => {
     if (!newNoteContent.trim()) return;
@@ -36,13 +32,13 @@ const Notes: React.FC = () => {
       updatedAt: Date.now(),
     };
     
-    setNotes([newNote, ...notes]);
+    onAddNote(newNote);
     setNewNoteContent('');
   };
 
   const handleDeleteNote = (id: string) => {
     if (confirm('Are you sure you want to delete this note?')) {
-      setNotes(notes.filter(n => n.id !== id));
+      onDeleteNote(id);
     }
   };
 
@@ -53,12 +49,7 @@ const Notes: React.FC = () => {
 
   const saveEdit = () => {
     if (!isEditing) return;
-    
-    setNotes(notes.map(n => 
-      n.id === isEditing 
-        ? { ...n, content: editContent, updatedAt: Date.now() }
-        : n
-    ));
+    onUpdateNote(isEditing, editContent);
     setIsEditing(null);
     setEditContent('');
   };
@@ -154,17 +145,8 @@ const Notes: React.FC = () => {
         }
 
         if (newNotes.length > 0) {
-            // Merge or Replace? Let's append/merge unique IDs to avoid duplicates if possible, 
-            // or just replace. The user requirement says "restorable", usually implies restoring state.
-            // Let's add them to existing notes, avoiding ID collisions?
-            // Or maybe just prepend them.
-            
-            // Let's filter out any that already exist by ID to prevent duplicates
-            const existingIds = new Set(notes.map(n => n.id));
-            const uniqueNewNotes = newNotes.filter(n => !existingIds.has(n.id));
-            
-            setNotes([...uniqueNewNotes, ...notes]);
-            alert(`Imported ${uniqueNewNotes.length} notes successfully.`);
+            const importedCount = onImportNotes(newNotes);
+            alert(`Imported ${importedCount} notes successfully.`);
         } else {
             alert('No valid notes found in CSV.');
         }
